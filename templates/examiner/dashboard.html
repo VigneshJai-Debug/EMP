@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Dashboard | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Examiner Dashboard</h1>
+        <p class="text-muted small mb-0">Signed in as {{ current_user.full_name }} ({{ current_user.user_code }})</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('examiner.examinations') }}" class="btn btn-outline-primary btn-sm">Assigned Examinations</a>
+        <a href="{{ url_for('examiner.slots') }}" class="btn btn-primary btn-sm">Manage My Slots</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Assignment &amp; Slot Summary</h2>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><td>Examinations Assigned</td><td class="text-end fw-semibold">{{ stats.assigned_exams }}</td></tr>
+                    <tr><td>Upcoming Examinations</td><td class="text-end fw-semibold">{{ stats.upcoming_exams }}</td></tr>
+                    <tr><td>Slots Created (Active/Scheduled)</td><td class="text-end fw-semibold">{{ stats.total_slots }}</td></tr>
+                    <tr><td>Upcoming Slot Sessions</td><td class="text-end fw-semibold">{{ stats.upcoming_slots }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Seat Capacity Overview</h2>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><td>Total Booked Seats</td><td class="text-end fw-semibold">{{ stats.booked_seats }}</td></tr>
+                    <tr><td>Available Seats</td><td class="text-end fw-semibold text-success">{{ stats.available_seats }}</td></tr>
+                    <tr><td>Full Slots</td><td class="text-end fw-semibold">{{ stats.full_slots }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="bg-white border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 mb-0">Assigned Examinations</h2>
+                <a href="{{ url_for('examiner.examinations') }}" class="btn btn-link btn-sm p-0">View All</a>
+            </div>
+            {% if assignments %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Examination</th>
+                                <th>Slot Window</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in assignments %}
+                                {% set ex = a.examination %}
+                                {% set st = exam_states[ex.id] %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('examiner.examination_detail', exam_id=ex.id) }}" class="text-decoration-none fw-medium">{{ ex.title }}</a>
+                                        <div class="small text-muted">{{ ex.course.code }} &middot; {{ ex.exam_type }}</div>
+                                    </td>
+                                    <td class="small text-muted">
+                                        {{ ex.slot_creation_start.strftime('%Y-%m-%d %H:%M') }}<br>
+                                        to {{ ex.slot_creation_end.strftime('%Y-%m-%d %H:%M') }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ 'Booking Closed' if ex.status == 'Closed' else ex.status }}</span>
+                                        {% if not st.allowed %}
+                                            <div class="small text-muted mt-1">{{ st.reason }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ url_for('examiner.examination_detail', exam_id=ex.id) }}" class="btn btn-outline-secondary btn-sm">Details</a>
+                                        {% if st.allowed %}
+                                            <a href="{{ url_for('examiner.new_slot', exam_id=ex.id) }}" class="btn btn-primary btn-sm">+ Slot</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">You have not been assigned to any examinations yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="bg-white border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 mb-0">Upcoming Slot Sessions</h2>
+                <a href="{{ url_for('examiner.slots') }}" class="btn btn-link btn-sm p-0">All Slots</a>
+            </div>
+            {% if upcoming_slots %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date &amp; Time</th>
+                                <th>Exam</th>
+                                <th class="text-end">Seats</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in upcoming_slots %}
+                                <tr>
+                                    <td class="small">
+                                        <a href="{{ url_for('examiner.slot_detail', slot_id=s.id) }}" class="text-decoration-none">
+                                            {{ s.slot_date.strftime('%Y-%m-%d') }}
+                                        </a><br>
+                                        <span class="text-muted">{{ s.start_time.strftime('%H:%M') }}&ndash;{{ s.end_time.strftime('%H:%M') }}</span>
+                                    </td>
+                                    <td class="small">{{ s.examination.title }}</td>
+                                    <td class="text-end small">{{ s.available_seats }}/{{ s.max_capacity }}</td>
+                                    <td><span class="badge bg-secondary">{{ s.status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No upcoming slot sessions scheduled.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Student Dashboard</h1>
+        <p class="text-muted mb-0">Signed in as {{ current_user.full_name }} ({{ current_user.user_code }})</p>
+    </div>
+</div>
+<div class="alert alert-info mb-0">
+    Student authentication and role access control are active. Examination browsing, slot booking, and published result modules will be added in the next stages.
+</div>
+{% endblock %}

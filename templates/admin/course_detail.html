@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.code }} | Course Details | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">{{ course.code }} &mdash; {{ course.name }}</h1>
+        <span class="badge {{ 'bg-success' if course.is_active else 'bg-secondary' }}">
+            {{ 'Active' if course.is_active else 'Inactive' }}
+        </span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+        <form method="post" action="{{ url_for('admin.toggle_course', course_id=course.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-warning btn-sm">{{ 'Deactivate' if course.is_active else 'Activate' }}</button>
+        </form>
+        {% if examinations|length == 0 %}
+            <form method="post" action="{{ url_for('admin.remove_course', course_id=course.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+        {% endif %}
+        <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
+</div>
+
+<div class="bg-white border rounded p-3 mb-4">
+    <h2 class="h6 text-muted text-uppercase mb-2">Description</h2>
+    <p class="mb-0">{{ course.description or 'No description provided.' }}</p>
+</div>
+
+<div class="bg-white border rounded p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 mb-0">Examinations ({{ examinations|length }})</h2>
+        <a href="{{ url_for('admin.create_examination', course_id=course.id) }}" class="btn btn-primary btn-sm">+ Create Examination</a>
+    </div>
+    {% if examinations %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Duration</th>
+                        <th>Max Marks</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                        <tr>
+                            <td>{{ exam.title }}</td>
+                            <td>{{ exam.exam_type }}</td>
+                            <td>{{ exam.duration_minutes }} min</td>
+                            <td>{{ exam.max_marks }}</td>
+                            <td><span class="badge bg-secondary">{{ 'Booking Closed' if exam.status == 'Closed' else exam.status }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="btn btn-outline-primary btn-sm">Manage</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">No examinations created under this course yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Slots | Admin | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Examination Slots Overview</h1>
+</div>
+
+<form method="get" action="{{ url_for('admin.slots') }}" class="row g-2 mb-3 bg-white border rounded p-3">
+    <div class="col-md-3">
+        <select name="exam_id" class="form-select form-select-sm">
+            <option value="">All Examinations</option>
+            {% for ex in exams %}
+                <option value="{{ ex.id }}" {% if exam_id == ex.id %}selected{% endif %}>{{ ex.course.code }} - {{ ex.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="examiner_id" class="form-select form-select-sm">
+            <option value="">All Examiners</option>
+            {% for u in examiners %}
+                <option value="{{ u.id }}" {% if examiner_id == u.id %}selected{% endif %}>{{ u.full_name }} ({{ u.user_code }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <input type="date" name="slot_date" class="form-control form-control-sm" value="{{ slot_date }}">
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select form-select-sm">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+            {% for st in slot_statuses %}
+                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+        <a href="{{ url_for('admin.slots') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+</form>
+
+<div class="bg-white border rounded p-3">
+    {% if slots %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Examiner</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th class="text-end">Max Capacity</th>
+                        <th class="text-end">Available Seats</th>
+                        <th class="text-end">Booked</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in slots %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('admin.examination_detail', exam_id=s.examination_id) }}" class="text-decoration-none fw-medium">{{ s.examination.title }}</a>
+                                <div class="small text-muted">{{ s.examination.course.code }}</div>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin.examiner_detail', user_id=s.examiner_id) }}" class="text-decoration-none">{{ s.examiner.full_name }}</a>
+                                <div class="small text-muted">{{ s.examiner.user_code }}</div>
+                            </td>
+                            <td>{{ s.slot_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ s.start_time.strftime('%H:%M') }} &ndash; {{ s.end_time.strftime('%H:%M') }}</td>
+                            <td class="text-end">{{ s.max_capacity }}</td>
+                            <td class="text-end">{{ s.available_seats }}</td>
+                            <td class="text-end">{{ s.booked_count }}</td>
+                            <td><span class="badge bg-secondary">{{ s.status }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% set endpoint = 'admin.slots' %}
+        {% set query_params = {'exam_id': exam_id or '', 'examiner_id': examiner_id or '', 'slot_date': slot_date, 'status': status_filter} %}
+        {% include 'admin/_pagination.html' %}
+    {% else %}
+        <p class="text-muted mb-0">No examination slots found.</p>
+    {% endif %}
+</div>
+{% endblock %}

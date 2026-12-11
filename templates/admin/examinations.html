@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Examinations | Admin | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Examinations</h1>
+    <a href="{{ url_for('admin.create_examination') }}" class="btn btn-primary btn-sm">+ New Examination</a>
+</div>
+
+<form method="get" action="{{ url_for('admin.examinations') }}" class="row g-2 mb-3 bg-white border rounded p-3">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search title, type, or course..." value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+        <select name="course_id" class="form-select form-select-sm">
+            <option value="">All Courses</option>
+            {% for c in courses %}
+                <option value="{{ c.id }}" {% if course_id == c.id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+            {% for st in exam_statuses %}
+                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ 'Booking Closed' if st == 'Closed' else st }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+        <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+</form>
+
+<div class="bg-white border rounded p-3">
+    {% if examinations %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Course</th>
+                        <th>Type</th>
+                        <th>Marks</th>
+                        <th>Booking Window</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                        <tr>
+                            <td class="fw-medium">
+                                <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="text-decoration-none">{{ exam.title }}</a>
+                            </td>
+                            <td class="small">{{ exam.course.code }}</td>
+                            <td class="small">{{ exam.exam_type }}</td>
+                            <td>{{ exam.max_marks }}</td>
+                            <td class="small text-muted">
+                                {{ exam.booking_start.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ exam.booking_end.strftime('%Y-%m-%d %H:%M') }}
+                            </td>
+                            <td><span class="badge bg-secondary">{{ 'Booking Closed' if exam.status == 'Closed' else exam.status }}</span></td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="btn btn-outline-secondary btn-sm">View</a>
+                                <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+                                <a href="{{ url_for('admin.rubric', exam_id=exam.id) }}" class="btn btn-outline-dark btn-sm">Rubric</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% set endpoint = 'admin.examinations' %}
+        {% set query_params = {'q': search, 'status': status_filter, 'course_id': course_id or ''} %}
+        {% include 'admin/_pagination.html' %}
+    {% else %}
+        <p class="text-muted mb-0">No examinations matched your criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}

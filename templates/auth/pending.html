@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Approval | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 mb-3">Account Pending Approval</h1>
+                <p class="text-muted mb-3">
+                    Hello <strong>{{ current_user.full_name }}</strong> ({{ current_user.user_code }}).
+                    Your examiner registration is currently awaiting administrator approval.
+                </p>
+                <p class="small text-muted mb-0">
+                    Once approved by an administrator, sign in again or refresh to access the Examiner Dashboard.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

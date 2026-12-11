@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Assignments | Admin | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Examiner Assignments</h1>
+</div>
+
+<form method="get" action="{{ url_for('admin.assignments') }}" class="row g-2 mb-3 bg-white border rounded p-3">
+    <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search examination, course, or examiner..." value="{{ search }}">
+    </div>
+    <div class="col-md-5">
+        <select name="exam_id" class="form-select form-select-sm">
+            <option value="">All Examinations</option>
+            {% for ex in exams %}
+                <option value="{{ ex.id }}" {% if exam_id == ex.id %}selected{% endif %}>{{ ex.course.code }} - {{ ex.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+        <a href="{{ url_for('admin.assignments') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+</form>
+
+<div class="bg-white border rounded p-3">
+    {% if assignments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Examination</th>
+                        <th>Examiner</th>
+                        <th>Assigned At</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assignments %}
+                        <tr>
+                            <td class="small">{{ a.examination.course.code }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.examination_detail', exam_id=a.examination.id) }}" class="text-decoration-none">{{ a.examination.title }}</a>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin.examiner_detail', user_id=a.examiner.id) }}" class="text-decoration-none">{{ a.examiner.full_name }}</a>
+                                <span class="small text-muted">({{ a.examiner.user_code }})</span>
+                            </td>
+                            <td class="small text-muted">{{ a.assigned_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url_for('admin.remove_assignment', assignment_id=a.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% set endpoint = 'admin.assignments' %}
+        {% set query_params = {'q': search, 'exam_id': exam_id or ''} %}
+        {% include 'admin/_pagination.html' %}
+    {% else %}
+        <p class="text-muted mb-0">No examiner assignments found.</p>
+    {% endif %}
+</div>
+{% endblock %}

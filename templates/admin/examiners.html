@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Examiners | Admin | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Examiners</h1>
+</div>
+
+<form method="get" action="{{ url_for('admin.examiners') }}" class="row g-2 mb-3 bg-white border rounded p-3">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search name, email, or user code..." value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+        <select name="approval" class="form-select form-select-sm">
+            <option value="all" {% if approval_filter == 'all' %}selected{% endif %}>All Approval States</option>
+            <option value="pending" {% if approval_filter == 'pending' %}selected{% endif %}>Pending Approval</option>
+            <option value="approved" {% if approval_filter == 'approved' %}selected{% endif %}>Approved</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="active" class="form-select form-select-sm">
+            <option value="all" {% if active_filter == 'all' %}selected{% endif %}>All Active States</option>
+            <option value="active" {% if active_filter == 'active' %}selected{% endif %}>Active Only</option>
+            <option value="inactive" {% if active_filter == 'inactive' %}selected{% endif %}>Inactive Only</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+        <a href="{{ url_for('admin.examiners') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+</form>
+
+<div class="bg-white border rounded p-3">
+    {% if examiners %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Approval</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ex in examiners %}
+                        <tr>
+                            <td class="fw-semibold">{{ ex.user_code }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.examiner_detail', user_id=ex.id) }}" class="text-decoration-none">{{ ex.full_name }}</a>
+                            </td>
+                            <td class="small">{{ ex.email }}</td>
+                            <td class="small">{{ ex.department or '-' }}</td>
+                            <td>
+                                {% if ex.is_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% elif ex.is_active %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {{ 'bg-success' if ex.is_active else 'bg-secondary' }}">
+                                    {{ 'Active' if ex.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('admin.examiner_detail', user_id=ex.id) }}" class="btn btn-outline-secondary btn-sm">View</a>
+                                {% if not ex.is_approved and ex.is_active %}
+                                    <form method="post" action="{{ url_for('admin.approve_examiner_route', user_id=ex.id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('admin.reject_examiner_route', user_id=ex.id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{{ url_for('admin.toggle_examiner_route', user_id=ex.id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm">
+                                            {{ 'Deactivate' if ex.is_active else 'Activate' }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% set endpoint = 'admin.examiners' %}
+        {% set query_params = {'q': search, 'approval': approval_filter, 'active': active_filter} %}
+        {% include 'admin/_pagination.html' %}
+    {% else %}
+        <p class="text-muted mb-0">No examiners matched your criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}

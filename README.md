@@ -42,15 +42,23 @@ EMP/
 - `SECRET_KEY`: Flask session signing secret (falls back to a development key if unset).
 - `DATABASE_URL`: Database URI (defaults to `sqlite:///emp.db` inside `instance/`).
 - `SESSION_COOKIE_SECURE`: Set to `true` in HTTPS production environments (defaults to `false`).
+- `ADMIN_EMAIL`: Initial Admin login email (development-only fallback: `admin@emp.local`).
+- `ADMIN_PASSWORD`: Initial Admin login password (development-only fallback: `admin123` — **change in non-development environments**).
+- `ADMIN_NAME`: Display name for seeded Admin account (defaults to `System Administrator`).
 
 ## Running the Application
+
+Initialize the SQLite database and seed the Admin account:
+```powershell
+flask --app app init-db
+```
 
 Run with Flask CLI:
 ```powershell
 flask --app app run --debug
 ```
 
-Or run directly with Python:
+Or run directly with Python (initializes the database automatically):
 ```powershell
 python app.py
 ```

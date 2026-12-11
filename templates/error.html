@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} {{ title }} | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm border-0 text-center">
+            <div class="card-body p-4">
+                <div class="display-6 fw-bold text-danger mb-2">{{ code }}</div>
+                <h1 class="h5 mb-2">{{ title }}</h1>
+                <p class="text-muted mb-4">{{ message }}</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">Return Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

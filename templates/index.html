@@ -4,16 +4,25 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-3">Examination Management Portal</h1>
-                <p class="text-muted mb-3">
-                    Foundational Flask application setup for the IIT Madras BS Degree MAD-1 project is running.
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h3 mb-3">IIT Madras BS &mdash; Examination Management Portal</h1>
+                <p class="text-muted mb-4">
+                    Centralized portal for examination scheduling, examiner slot management,
+                    student slot booking, rubric-based evaluation, and result publication.
                 </p>
-                <a href="{{ url_for('health') }}" class="btn btn-outline-primary btn-sm">
-                    Check Health Endpoint
-                </a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                        Sign In
+                    </a>
+                    <a href="{{ url_for('auth.register_student') }}" class="btn btn-outline-primary">
+                        Student Registration
+                    </a>
+                    <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-outline-secondary">
+                        Examiner Registration
+                    </a>
+                </div>
             </div>
         </div>
     </div>

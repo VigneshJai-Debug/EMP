@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | IITM BS MAD-1 EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Admin Dashboard</h1>
+        <p class="text-muted small mb-0">Signed in as {{ current_user.full_name }} ({{ current_user.user_code }})</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.create_course') }}" class="btn btn-outline-primary btn-sm">+ New Course</a>
+        <a href="{{ url_for('admin.create_examination') }}" class="btn btn-primary btn-sm">+ New Examination</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Portal Statistics</h2>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><td>Registered Students</td><td class="text-end fw-semibold">{{ stats.total_students }}</td></tr>
+                    <tr><td>Registered Examiners</td><td class="text-end fw-semibold">{{ stats.total_examiners }}</td></tr>
+                    <tr><td>Pending Examiner Approvals</td><td class="text-end fw-semibold text-warning-emphasis">{{ stats.pending_examiners }}</td></tr>
+                    <tr><td>Approved &amp; Active Examiners</td><td class="text-end fw-semibold">{{ stats.approved_active_examiners }}</td></tr>
+                    <tr><td>Active Courses</td><td class="text-end fw-semibold">{{ stats.total_active_courses }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Examination &amp; Booking Metrics</h2>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><td>Total Examinations</td><td class="text-end fw-semibold">{{ stats.total_examinations }}</td></tr>
+                    <tr><td>Upcoming Examinations</td><td class="text-end fw-semibold">{{ stats.upcoming_examinations }}</td></tr>
+                    <tr><td>Currently Accepting Bookings</td><td class="text-end fw-semibold text-success">{{ stats.booking_open_examinations }}</td></tr>
+                    <tr><td>Total Bookings</td><td class="text-end fw-semibold">{{ stats.total_bookings }}</td></tr>
+                    <tr><td>Pending Evaluations</td><td class="text-end fw-semibold">{{ stats.pending_evaluations }}</td></tr>
+                    <tr><td>Published Examinations</td><td class="text-end fw-semibold">{{ stats.published_examinations }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 mb-0">Pending Examiner Approvals</h2>
+                <a href="{{ url_for('admin.examiners', approval='pending') }}" class="btn btn-link btn-sm p-0">View All</a>
+            </div>
+            {% if pending_examiners %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Examiner</th>
+                                <th>Department</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ex in pending_examiners %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('admin.examiner_detail', user_id=ex.id) }}" class="text-decoration-none fw-medium">{{ ex.full_name }}</a>
+                                        <div class="small text-muted">{{ ex.user_code }} &middot; {{ ex.email }}</div>
+                                    </td>
+                                    <td class="small">{{ ex.department or '-' }}</td>
+                                    <td class="text-end text-nowrap">
+                                        <form method="post" action="{{ url_for('admin.approve_examiner_route', user_id=ex.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                        </form>
+                                        <form method="post" action="{{ url_for('admin.reject_examiner_route', user_id=ex.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No pending examiner registrations.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 mb-0">Recent Examinations</h2>
+                <a href="{{ url_for('admin.examinations') }}" class="btn btn-link btn-sm p-0">View All</a>
+            </div>
+            {% if recent_exams %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Examination</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in recent_exams %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('admin.examination_detail', exam_id=exam.id) }}" class="text-decoration-none fw-medium">{{ exam.title }}</a>
+                                        <div class="small text-muted">{{ exam.exam_type }} &middot; {{ exam.max_marks }} marks</div>
+                                    </td>
+                                    <td class="small">{{ exam.course.code }}</td>
+                                    <td><span class="badge bg-secondary">{{ 'Booking Closed' if exam.status == 'Closed' else exam.status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No examinations created yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

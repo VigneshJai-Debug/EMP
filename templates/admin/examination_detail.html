@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.title }} | Examination | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">{{ exam.title }}</h1>
+        <p class="text-muted small mb-0">
+            Course: <a href="{{ url_for('admin.course_detail', course_id=exam.course.id) }}">{{ exam.course.code }} - {{ exam.course.name }}</a>
+            &middot; {{ exam.exam_type }} &middot; {{ exam.duration_minutes }} min &middot; Max Marks: {{ exam.max_marks }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-outline-primary btn-sm">Edit Details</a>
+        <a href="{{ url_for('admin.rubric', exam_id=exam.id) }}" class="btn btn-outline-dark btn-sm">Manage Rubric</a>
+        {% if exam.slots.count() == 0 and exam.bookings.count() == 0 %}
+            <form method="post" action="{{ url_for('admin.remove_examination', exam_id=exam.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+        {% endif %}
+        <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Lifecycle &amp; Status</h2>
+            <p class="mb-2">
+                Current Status:
+                <span class="badge bg-primary">{{ 'Booking Closed' if exam.status == 'Closed' else exam.status }}</span>
+            </p>
+            <p class="small text-muted mb-3">
+                Rubric Total: <strong>{{ exam.rubric_total_marks }} / {{ exam.max_marks }}</strong>
+                {% if exam.is_rubric_consistent() %}
+                    <span class="badge bg-success ms-1">Consistent</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark ms-1">Incomplete / Mismatch</span>
+                {% endif %}
+            </p>
+            {% if allowed_next %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for next_status in allowed_next %}
+                        <form method="post" action="{{ url_for('admin.change_examination_status', exam_id=exam.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="{{ next_status }}">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                Move to {{ 'Booking Closed' if next_status == 'Closed' else next_status }}
+                            </button>
+                        </form>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <span class="small text-muted">Examination has reached final status.</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="bg-white border rounded p-3 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Timeline Windows</h2>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><td>Slot Creation Start</td><td class="text-end">{{ exam.slot_creation_start.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+                    <tr><td>Slot Creation End</td><td class="text-end">{{ exam.slot_creation_end.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+                    <tr><td>Booking Start</td><td class="text-end">{{ exam.booking_start.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+                    <tr><td>Booking End</td><td class="text-end">{{ exam.booking_end.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if exam.description %}
+<div class="bg-white border rounded p-3 mb-4">
+    <h2 class="h6 text-uppercase text-muted mb-2">Description</h2>
+    <p class="mb-0">{{ exam.description }}</p>
+</div>
+{% endif %}
+
+<div class="bg-white border rounded p-3">
+    <h2 class="h6 mb-3">Assigned Examiners ({{ assignments|length }})</h2>
+
+    {% if exam.status != 'Completed' %}
+        <form method="post" action="{{ url_for('admin.assign_examiner', exam_id=exam.id) }}" class="row g-2 mb-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-8">
+                <select name="examiner_id" class="form-select form-select-sm" required>
+                    <option value="">-- Select Approved Active Examiner --</option>
+                    {% for ex in eligible_examiners %}
+                        <option value="{{ ex.id }}">{{ ex.full_name }} ({{ ex.user_code }} &middot; {{ ex.department or 'No Dept' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary btn-sm" {% if not eligible_examiners %}disabled{% endif %}>
+                    Assign Examiner
+                </button>
+            </div>
+        </form>
+    {% endif %}
+
+    {% if assignments %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Examiner</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assignments %}
+                        <tr>
+                            <td>{{ a.examiner.user_code }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.examiner_detail', user_id=a.examiner.id) }}" class="text-decoration-none">{{ a.examiner.full_name }}</a>
+                            </td>
+                            <td class="small">{{ a.examiner.email }}</td>
+                            <td>
+                                <span class="badge {{ 'bg-success' if a.examiner.is_active else 'bg-secondary' }}">
+                                    {{ 'Active' if a.examiner.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url_for('admin.remove_assignment', assignment_id=a.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">No examiners assigned to this examination yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

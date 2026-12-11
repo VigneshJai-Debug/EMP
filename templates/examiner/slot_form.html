@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Slot' if slot else 'Create Slot' }} | {{ exam.title }} | Examiner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="bg-white border rounded p-4">
+            <h1 class="h4 mb-1">{{ 'Edit Examination Slot' if slot else 'Create Examination Slot' }}</h1>
+            <p class="small text-muted mb-3">
+                {{ exam.course.code }} &mdash; {{ exam.title }} ({{ exam.duration_minutes }} min)
+            </p>
+
+            {% if not can_create %}
+                <div class="alert alert-warning small mb-3">{{ window_reason }}</div>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('examiner.edit_slot', slot_id=slot.id) if slot else url_for('examiner.new_slot', exam_id=exam.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="slot_date" class="form-label">Slot Date</label>
+                    <input type="date" class="form-control" id="slot_date" name="slot_date" value="{{ form.get('slot_date', '') }}" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="start_time" class="form-label">Start Time</label>
+                        <input type="time" class="form-control" id="start_time" name="start_time" value="{{ form.get('start_time', '') }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="end_time" class="form-label">End Time</label>
+                        <input type="time" class="form-control" id="end_time" name="end_time" value="{{ form.get('end_time', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="max_capacity" class="form-label">Maximum Student Capacity</label>
+                    <input type="number" class="form-control" id="max_capacity" name="max_capacity" min="1" value="{{ form.get('max_capacity', '1') }}" required>
+                    <div class="form-text">Multiple students can book the same slot up to this capacity.</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">{{ 'Save Slot Changes' if slot else 'Create Slot' }}</button>
+                    <a href="{{ url_for('examiner.slot_detail', slot_id=slot.id) if slot else url_for('examiner.examination_detail', exam_id=exam.id) }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
