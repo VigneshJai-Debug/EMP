@@ -1,0 +1,1 @@
+"""Rubric database model placeholder."""

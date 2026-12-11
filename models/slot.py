@@ -1,0 +1,1 @@
+"""Slot database model placeholder."""

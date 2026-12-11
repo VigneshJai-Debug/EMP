@@ -1,0 +1,1 @@
+"""Examination database model placeholder."""

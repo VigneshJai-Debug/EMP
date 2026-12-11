@@ -1,0 +1,1 @@
+"""Assignment database model placeholder."""
